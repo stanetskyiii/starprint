@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Админка услуг STARPRINT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<div class="max-w-7xl mx-auto py-8 px-4">
+  <h1 class="text-2xl font-bold mb-4">Админка услуг STARPRINT</h1>
+
+  <div class="mb-4 flex flex-wrap gap-4 items-center">
+    <label class="text-sm flex items-center gap-2">
+      <span>Ключ админа:</span>
+      <input id="adminKey" type="password" class="border px-2 py-1 rounded" value="supersecret">
+    </label>
+    <button id="loadServices" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+      Загрузить список услуг
+    </button>
+    <span id="status" class="text-sm text-gray-600"></span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- Список услуг -->
+    <div class="bg-white rounded shadow p-4">
+      <h2 class="font-semibold mb-2">Услуги</h2>
+      <ul id="serviceList" class="space-y-1 text-sm max-h-[70vh] overflow-y-auto"></ul>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="bg-white rounded shadow p-4 md:col-span-2">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <div class="text-xs text-gray-400">Текущая услуга:</div>
+          <div id="currentServiceTitle" class="font-semibold text-sm text-gray-800">не выбрано</div>
+          <div id="currentServiceSlug" class="text-xs text-gray-500"></div>
+        </div>
+        <button id="saveService"
+                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm">
+          Сохранить
+        </button>
+      </div>
+
+      <form id="serviceForm" class="space-y-6 text-sm">
+        <!-- META -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">META (для SEO)</h3>
+          <div class="mb-2">
+            <label class="block mb-1">Title</label>
+            <input id="metaTitle" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+          <div class="mb-2">
+            <label class="block mb-1">Description</label>
+            <textarea id="metaDescription" class="w-full border px-2 py-1 rounded min-h-[60px]"></textarea>
+          </div>
+          <div>
+            <label class="block mb-1">Canonical</label>
+            <input id="metaCanonical" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+        </section>
+
+        <!-- HERO -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">Блок 1 – Герой (верх страницы)</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <div class="mb-2">
+                <label class="block mb-1">Акцент (красным)</label>
+                <input id="heroTitleAccent" type="text" class="w-full border px-2 py-1 rounded">
+              </div>
+              <div class="mb-2">
+                <label class="block mb-1">Заголовок</label>
+                <input id="heroTitle" type="text" class="w-full border px-2 py-1 rounded">
+              </div>
+              <div class="mb-2">
+                <label class="block mb-1">Подзаголовок</label>
+                <textarea id="heroSubtitle" class="w-full border px-2 py-1 rounded min-h-[80px]"></textarea>
+              </div>
+              <div class="grid md:grid-cols-2 gap-2">
+                <div>
+                  <label class="block mb-1">Кнопка 1 (основная)</label>
+                  <input id="heroCtaPrimary" type="text" class="w-full border px-2 py-1 rounded">
+                </div>
+                <div>
+                  <label class="block mb-1">Кнопка 2 (вторая)</label>
+                  <input id="heroCtaSecondary" type="text" class="w-full border px-2 py-1 rounded">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block mb-1">Главная картинка (рядом с заголовком)</label>
+              <input id="heroImageUrl" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL картинки">
+              <div class="border rounded-lg bg-gray-50 flex items-center justify-center h-40 overflow-hidden">
+                <img id="heroImagePreview" alt="Hero" class="max-h-full max-w-full hidden">
+                <span id="heroImagePlaceholder" class="text-xs text-gray-400">
+                  Картинка ещё не выбрана
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 grid md:grid-cols-3 gap-2">
+            <div>
+              <label class="block mb-1">Фича 1</label>
+              <input id="heroFeature1Title" type="text" class="w-full border px-2 py-1 rounded mb-1"
+                     placeholder="Заголовок">
+              <input id="heroFeature1Subtitle" type="text" class="w-full border px-2 py-1 rounded"
+                     placeholder="Подзаголовок">
+            </div>
+            <div>
+              <label class="block mb-1">Фича 2</label>
+              <input id="heroFeature2Title" type="text" class="w-full border px-2 py-1 rounded mb-1"
+                     placeholder="Заголовок">
+              <input id="heroFeature2Subtitle" type="text" class="w-full border px-2 py-1 rounded"
+                     placeholder="Подзаголовок">
+            </div>
+            <div>
+              <label class="block mb-1">Фича 3</label>
+              <input id="heroFeature3Title" type="text" class="w-full border px-2 py-1 rounded mb-1"
+                     placeholder="Заголовок">
+              <input id="heroFeature3Subtitle" type="text" class="w-full border px-2 py-1 rounded"
+                     placeholder="Подзаголовок">
+            </div>
+          </div>
+        </section>
+
+        <!-- QUALITY / ПРОИЗВОДСТВО -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">Блок 2 – Производство (после первого экрана)</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <div class="mb-2">
+                <label class="block mb-1">Акцент</label>
+                <input id="qualityTitleAccent" type="text" class="w-full border px-2 py-1 rounded">
+              </div>
+              <div class="mb-2">
+                <label class="block mb-1">Заголовок</label>
+                <input id="qualityTitle" type="text" class="w-full border px-2 py-1 rounded">
+              </div>
+              <div class="mb-2">
+                <label class="block mb-1">Текст (абзацы через пустую строку)</label>
+                <textarea id="qualityParagraphs" class="w-full border px-2 py-1 rounded min-h-[120px]"></textarea>
+              </div>
+              <div>
+                <label class="block mb-1">Цитата</label>
+                <input id="qualityQuote" type="text" class="w-full border px-2 py-1 rounded">
+              </div>
+            </div>
+            <div>
+              <label class="block mb-1">Картинка производства (справа)</label>
+              <input id="qualityImageUrl" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL картинки">
+              <div class="border rounded-lg bg-gray-50 flex items-center justify-center h-40 overflow-hidden">
+                <img id="qualityImagePreview" alt="Quality" class="max-h-full max-w-full hidden">
+                <span id="qualityImagePlaceholder" class="text-xs text-gray-400">
+                  Картинка ещё не выбрана
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ПРИМЕРЫ РАБОТ -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">Примеры работ (портфолио, 4 картинки)</h3>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div>
+              <label class="block mb-1 text-xs">Картинка 1</label>
+              <input id="portfolioImage1" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL 1">
+              <div class="border rounded bg-gray-50 h-24 flex items-center justify-center overflow-hidden">
+                <img id="portfolioPreview1" class="max-h-full max-w-full hidden" alt="Пример 1">
+                <span class="text-[10px] text-gray-400 placeholder-portfolio-1">нет</span>
+              </div>
+            </div>
+            <div>
+              <label class="block mb-1 text-xs">Картинка 2</label>
+              <input id="portfolioImage2" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL 2">
+              <div class="border rounded bg-gray-50 h-24 flex items-center justify-center overflow-hidden">
+                <img id="portfolioPreview2" class="max-h-full max-w-full hidden" alt="Пример 2">
+                <span class="text-[10px] text-gray-400 placeholder-portfolio-2">нет</span>
+              </div>
+            </div>
+            <div>
+              <label class="block mb-1 text-xs">Картинка 3</label>
+              <input id="portfolioImage3" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL 3">
+              <div class="border rounded bg-gray-50 h-24 flex items-center justify-center overflow-hidden">
+                <img id="portfolioPreview3" class="max-h-full max-w-full hidden" alt="Пример 3">
+                <span class="text-[10px] text-gray-400 placeholder-portfolio-3">нет</span>
+              </div>
+            </div>
+            <div>
+              <label class="block mb-1 text-xs">Картинка 4</label>
+              <input id="portfolioImage4" type="text" class="w-full border px-2 py-1 rounded mb-2"
+                     placeholder="URL 4">
+              <div class="border rounded bg-gray-50 h-24 flex items-center justify-center overflow-hidden">
+                <img id="portfolioPreview4" class="max-h-full max-w-full hidden" alt="Пример 4">
+                <span class="text-[10px] text-gray-400 placeholder-portfolio-4">нет</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEO MID -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">SEO-текст – середина</h3>
+          <div class="mb-2">
+            <label class="block mb-1">Заголовок</label>
+            <input id="seoMidTitle" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+          <div>
+            <label class="block mb-1">Абзацы (разделяй пустой строкой)</label>
+            <textarea id="seoMidParagraphs" class="w-full border px-2 py-1 rounded min-h-[120px]"></textarea>
+          </div>
+        </section>
+
+        <!-- SEO FINAL -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">SEO-текст – финал</h3>
+          <div class="mb-2">
+            <label class="block mb-1">Заголовок</label>
+            <input id="seoFinalTitle" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+          <div class="mb-2">
+            <label class="block mb-1">Абзацы (разделяй пустой строкой)</label>
+            <textarea id="seoFinalParagraphs" class="w-full border px-2 py-1 rounded min-h-[120px]"></textarea>
+          </div>
+          <div>
+            <label class="block mb-1">Заключение</label>
+            <textarea id="seoFinalConclusion" class="w-full border px-2 py-1 rounded min-h-[60px]"></textarea>
+          </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="border rounded-lg p-4">
+          <h3 class="font-semibold mb-3">Финальный блок призыва (CTA)</h3>
+          <div class="mb-2">
+            <label class="block mb-1">Заголовок</label>
+            <input id="ctaTitle" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+          <div class="mb-2">
+            <label class="block mb-1">Подзаголовок</label>
+            <input id="ctaSubtitle" type="text" class="w-full border px-2 py-1 rounded">
+          </div>
+          <div class="grid md:grid-cols-2 gap-2">
+            <div>
+              <label class="block mb-1">Кнопка 1</label>
+              <input id="ctaButtonPrimary" type="text" class="w-full border px-2 py-1 rounded">
+            </div>
+            <div>
+              <label class="block mb-1">Кнопка 2</label>
+              <input id="ctaButtonSecondary" type="text" class="w-full border px-2 py-1 rounded">
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <!-- Загрузка картинок -->
+      <div class="mt-6 border-t pt-4">
+        <h3 class="font-semibold text-sm mb-2">Загрузка картинки</h3>
+        <p class="text-xs text-gray-500 mb-2">
+          1) Выбери файл → 2) Нажми «Загрузить» → 3) Скопируй URL и вставь его в нужное поле (hero, производство или примеры работ).
+        </p>
+        <div class="flex flex-col md:flex-row gap-2 items-start md:items-center">
+          <input id="uploadFile" type="file" class="text-sm">
+          <button id="uploadBtn"
+                  class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm">
+            Загрузить
+          </button>
+          <input id="uploadUrl" type="text"
+                 class="border px-2 py-1 rounded flex-1 text-xs"
+                 placeholder="URL загруженной картинки появится здесь">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSlug = null;
+let currentData = null;
+
+const els = {
+  adminKey: document.getElementById('adminKey'),
+  loadServices: document.getElementById('loadServices'),
+  serviceList: document.getElementById('serviceList'),
+  status: document.getElementById('status'),
+  currentServiceTitle: document.getElementById('currentServiceTitle'),
+  currentServiceSlug: document.getElementById('currentServiceSlug'),
+  saveService: document.getElementById('saveService'),
+  serviceForm: document.getElementById('serviceForm'),
+
+  // meta
+  metaTitle: document.getElementById('metaTitle'),
+  metaDescription: document.getElementById('metaDescription'),
+  metaCanonical: document.getElementById('metaCanonical'),
+
+  // hero
+  heroTitleAccent: document.getElementById('heroTitleAccent'),
+  heroTitle: document.getElementById('heroTitle'),
+  heroSubtitle: document.getElementById('heroSubtitle'),
+  heroCtaPrimary: document.getElementById('heroCtaPrimary'),
+  heroCtaSecondary: document.getElementById('heroCtaSecondary'),
+  heroImageUrl: document.getElementById('heroImageUrl'),
+  heroImagePreview: document.getElementById('heroImagePreview'),
+  heroImagePlaceholder: document.getElementById('heroImagePlaceholder'),
+  heroFeature1Title: document.getElementById('heroFeature1Title'),
+  heroFeature1Subtitle: document.getElementById('heroFeature1Subtitle'),
+  heroFeature2Title: document.getElementById('heroFeature2Title'),
+  heroFeature2Subtitle: document.getElementById('heroFeature2Subtitle'),
+  heroFeature3Title: document.getElementById('heroFeature3Title'),
+  heroFeature3Subtitle: document.getElementById('heroFeature3Subtitle'),
+
+  // quality
+  qualityTitleAccent: document.getElementById('qualityTitleAccent'),
+  qualityTitle: document.getElementById('qualityTitle'),
+  qualityParagraphs: document.getElementById('qualityParagraphs'),
+  qualityQuote: document.getElementById('qualityQuote'),
+  qualityImageUrl: document.getElementById('qualityImageUrl'),
+  qualityImagePreview: document.getElementById('qualityImagePreview'),
+  qualityImagePlaceholder: document.getElementById('qualityImagePlaceholder'),
+
+  // portfolio
+  portfolioImage1: document.getElementById('portfolioImage1'),
+  portfolioImage2: document.getElementById('portfolioImage2'),
+  portfolioImage3: document.getElementById('portfolioImage3'),
+  portfolioImage4: document.getElementById('portfolioImage4'),
+  portfolioPreview1: document.getElementById('portfolioPreview1'),
+  portfolioPreview2: document.getElementById('portfolioPreview2'),
+  portfolioPreview3: document.getElementById('portfolioPreview3'),
+  portfolioPreview4: document.getElementById('portfolioPreview4'),
+
+  // seo mid
+  seoMidTitle: document.getElementById('seoMidTitle'),
+  seoMidParagraphs: document.getElementById('seoMidParagraphs'),
+
+  // seo final
+  seoFinalTitle: document.getElementById('seoFinalTitle'),
+  seoFinalParagraphs: document.getElementById('seoFinalParagraphs'),
+  seoFinalConclusion: document.getElementById('seoFinalConclusion'),
+
+  // CTA
+  ctaTitle: document.getElementById('ctaTitle'),
+  ctaSubtitle: document.getElementById('ctaSubtitle'),
+  ctaButtonPrimary: document.getElementById('ctaButtonPrimary'),
+  ctaButtonSecondary: document.getElementById('ctaButtonSecondary'),
+
+  // upload
+  uploadFile: document.getElementById('uploadFile'),
+  uploadBtn: document.getElementById('uploadBtn'),
+  uploadUrl: document.getElementById('uploadUrl')
+};
+
+function setStatus(msg, ok = true) {
+  els.status.textContent = msg || '';
+  els.status.className = 'text-sm ' + (ok ? 'text-green-600' : 'text-red-600');
+}
+
+async function api(path, options = {}) {
+  const headers = options.headers || {};
+  headers['X-Admin-Key'] = els.adminKey.value || '';
+  options.headers = headers;
+
+  const res = await fetch(path, options);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Ошибка ${res.status}: ${text}`);
+  }
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('application/json')) return res.json();
+  return res.text();
+}
+
+// Загрузка списка услуг
+els.loadServices.addEventListener('click', async () => {
+  try {
+    setStatus('Загружаю услуги...');
+    const list = await api('/admin/services');
+    els.serviceList.innerHTML = '';
+    list.forEach(item => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <button class="w-full text-left px-2 py-1 rounded hover:bg-gray-100"
+                data-slug="${item.slug}">
+          <span class="font-medium">${item.title}</span>
+          <span class="text-gray-400 text-xs ml-1">(${item.slug})</span>
+        </button>
+      `;
+      els.serviceList.appendChild(li);
+    });
+    setStatus(`Загружено услуг: ${list.length}`);
+  } catch (e) {
+    console.error(e);
+    setStatus(e.message, false);
+  }
+});
+
+// Клик по услуге
+els.serviceList.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-slug]');
+  if (!btn) return;
+  const slug = btn.getAttribute('data-slug');
+  currentSlug = slug;
+  try {
+    setStatus(`Загружаю ${slug}...`);
+    const json = await api('/admin/services/' + slug);
+    currentData = json;
+    fillFormFromData();
+    setStatus(`Открыта услуга: ${slug}`);
+  } catch (e) {
+    console.error(e);
+    setStatus(e.message, false);
+  }
+});
+
+function joinParagraphs(arr) {
+  if (!Array.isArray(arr)) return '';
+  return arr.join('\n\n');
+}
+
+function splitParagraphs(text) {
+  const t = (text || '').trim();
+  if (!t) return [];
+  return t.split(/\n\s*\n/);
+}
+
+function updateImagePreview(urlInput, imgEl, placeholderEl) {
+  const url = (urlInput.value || '').trim();
+  if (!url) {
+    imgEl.classList.add('hidden');
+    imgEl.src = '';
+    if (placeholderEl) placeholderEl.classList.remove('hidden');
+  } else {
+    imgEl.src = url;
+    imgEl.classList.remove('hidden');
+    if (placeholderEl) placeholderEl.classList.add('hidden');
+  }
+}
+
+function fillFormFromData() {
+  const d = currentData || {};
+  const sections = d.sections || {};
+
+  els.currentServiceTitle.textContent =
+    (d.meta && d.meta.title) ||
+    (sections.hero && sections.hero.title) ||
+    currentSlug ||
+    'не выбрано';
+  els.currentServiceSlug.textContent = currentSlug ? `slug: ${currentSlug}` : '';
+
+  // meta
+  els.metaTitle.value = d.meta?.title || '';
+  els.metaDescription.value = d.meta?.description || '';
+  els.metaCanonical.value = d.meta?.canonical || '';
+
+  // hero
+  const hero = sections.hero || {};
+  els.heroTitleAccent.value = hero.title_accent || '';
+  els.heroTitle.value = hero.title || '';
+  els.heroSubtitle.value = hero.subtitle || '';
+  els.heroCtaPrimary.value = hero.cta_primary || '';
+  els.heroCtaSecondary.value = hero.cta_secondary || '';
+  els.heroImageUrl.value = hero.image || '';
+  const hf = hero.features || [];
+  els.heroFeature1Title.value = hf[0]?.title || '';
+  els.heroFeature1Subtitle.value = hf[0]?.subtitle || '';
+  els.heroFeature2Title.value = hf[1]?.title || '';
+  els.heroFeature2Subtitle.value = hf[1]?.subtitle || '';
+  els.heroFeature3Title.value = hf[2]?.title || '';
+  els.heroFeature3Subtitle.value = hf[2]?.subtitle || '';
+  updateImagePreview(els.heroImageUrl, els.heroImagePreview, els.heroImagePlaceholder);
+
+  // quality
+  const quality = sections.quality || {};
+  els.qualityTitleAccent.value = quality.title_accent || '';
+  els.qualityTitle.value = quality.title || '';
+  els.qualityParagraphs.value = joinParagraphs(quality.paragraphs || []);
+  els.qualityQuote.value = quality.quote || '';
+  els.qualityImageUrl.value = quality.image || '';
+  updateImagePreview(els.qualityImageUrl, els.qualityImagePreview, els.qualityImagePlaceholder);
+
+  // portfolio
+  const pItems = (sections.portfolio && sections.portfolio.items) || [];
+  const p1 = pItems[0] || {};
+  const p2 = pItems[1] || {};
+  const p3 = pItems[2] || {};
+  const p4 = pItems[3] || {};
+  els.portfolioImage1.value = p1.image || '';
+  els.portfolioImage2.value = p2.image || '';
+  els.portfolioImage3.value = p3.image || '';
+  els.portfolioImage4.value = p4.image || '';
+  updateImagePreview(els.portfolioImage1, els.portfolioPreview1,
+                     document.querySelector('.placeholder-portfolio-1'));
+  updateImagePreview(els.portfolioImage2, els.portfolioPreview2,
+                     document.querySelector('.placeholder-portfolio-2'));
+  updateImagePreview(els.portfolioImage3, els.portfolioPreview3,
+                     document.querySelector('.placeholder-portfolio-3'));
+  updateImagePreview(els.portfolioImage4, els.portfolioPreview4,
+                     document.querySelector('.placeholder-portfolio-4'));
+
+  // seo mid
+  const seoMid = sections.seo_mid || {};
+  els.seoMidTitle.value = seoMid.title || '';
+  els.seoMidParagraphs.value = joinParagraphs(seoMid.paragraphs || []);
+
+  // seo final
+  const seoFinal = sections.seo_final || {};
+  els.seoFinalTitle.value = seoFinal.title || '';
+  els.seoFinalParagraphs.value = joinParagraphs(seoFinal.paragraphs || []);
+  els.seoFinalConclusion.value = seoFinal.conclusion || '';
+
+  // CTA
+  const cta = sections.cta || {};
+  els.ctaTitle.value = cta.title || '';
+  els.ctaSubtitle.value = cta.subtitle || '';
+  els.ctaButtonPrimary.value = cta.button_primary || '';
+  els.ctaButtonSecondary.value = cta.button_secondary || '';
+}
+
+// превью обновляем при вводе URL
+[
+  [els.heroImageUrl, els.heroImagePreview, els.heroImagePlaceholder],
+  [els.qualityImageUrl, els.qualityImagePreview, els.qualityImagePlaceholder],
+  [els.portfolioImage1, els.portfolioPreview1, document.querySelector('.placeholder-portfolio-1')],
+  [els.portfolioImage2, els.portfolioPreview2, document.querySelector('.placeholder-portfolio-2')],
+  [els.portfolioImage3, els.portfolioPreview3, document.querySelector('.placeholder-portfolio-3')],
+  [els.portfolioImage4, els.portfolioPreview4, document.querySelector('.placeholder-portfolio-4')]
+].forEach(([input, img, placeholder]) => {
+  input.addEventListener('input', () => updateImagePreview(input, img, placeholder));
+});
+
+// сохранение
+async function saveCurrentService() {
+  if (!currentSlug || !currentData) {
+    setStatus('Сначала выбери услугу', false);
+    return;
+  }
+  try {
+    const d = currentData;
+    d.meta = d.meta || {};
+    d.meta.title = els.metaTitle.value.trim();
+    d.meta.description = els.metaDescription.value.trim();
+    d.meta.canonical = els.metaCanonical.value.trim();
+
+    d.sections = d.sections || {};
+    const sections = d.sections;
+
+    // hero
+    sections.hero = sections.hero || {};
+    const hero = sections.hero;
+    hero.title_accent = els.heroTitleAccent.value.trim();
+    hero.title = els.heroTitle.value.trim();
+    hero.subtitle = els.heroSubtitle.value.trim();
+    hero.cta_primary = els.heroCtaPrimary.value.trim();
+    hero.cta_secondary = els.heroCtaSecondary.value.trim();
+    hero.image = els.heroImageUrl.value.trim();
+
+    hero.features = hero.features || [];
+    hero.features[0] = hero.features[0] || {};
+    hero.features[1] = hero.features[1] || {};
+    hero.features[2] = hero.features[2] || {};
+    hero.features[0].title = els.heroFeature1Title.value.trim();
+    hero.features[0].subtitle = els.heroFeature1Subtitle.value.trim();
+    hero.features[1].title = els.heroFeature2Title.value.trim();
+    hero.features[1].subtitle = els.heroFeature2Subtitle.value.trim();
+    hero.features[2].title = els.heroFeature3Title.value.trim();
+    hero.features[2].subtitle = els.heroFeature3Subtitle.value.trim();
+
+    // quality
+    sections.quality = sections.quality || {};
+    const quality = sections.quality;
+    quality.title_accent = els.qualityTitleAccent.value.trim();
+    quality.title = els.qualityTitle.value.trim();
+    quality.paragraphs = splitParagraphs(els.qualityParagraphs.value);
+    quality.quote = els.qualityQuote.value.trim();
+    quality.image = els.qualityImageUrl.value.trim();
+
+    // portfolio
+    sections.portfolio = sections.portfolio || {};
+    const portfolio = sections.portfolio;
+    portfolio.items = portfolio.items || [];
+    const imgs = [
+      els.portfolioImage1.value.trim(),
+      els.portfolioImage2.value.trim(),
+      els.portfolioImage3.value.trim(),
+      els.portfolioImage4.value.trim()
+    ];
+    imgs.forEach((url, i) => {
+      portfolio.items[i] = portfolio.items[i] || {};
+      portfolio.items[i].image = url;
+    });
+
+    // seo mid
+    sections.seo_mid = sections.seo_mid || {};
+    const seoMid = sections.seo_mid;
+    seoMid.title = els.seoMidTitle.value.trim();
+    seoMid.paragraphs = splitParagraphs(els.seoMidParagraphs.value);
+
+    // seo final
+    sections.seo_final = sections.seo_final || {};
+    const seoFinal = sections.seo_final;
+    seoFinal.title = els.seoFinalTitle.value.trim();
+    seoFinal.paragraphs = splitParagraphs(els.seoFinalParagraphs.value);
+    seoFinal.conclusion = els.seoFinalConclusion.value.trim();
+
+    // CTA
+    sections.cta = sections.cta || {};
+    const cta = sections.cta;
+    cta.title = els.ctaTitle.value.trim();
+    cta.subtitle = els.ctaSubtitle.value.trim();
+    cta.button_primary = els.ctaButtonPrimary.value.trim();
+    cta.button_secondary = els.ctaButtonSecondary.value.trim();
+
+    setStatus('Сохраняю...');
+    await api('/admin/services/' + currentSlug, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d)
+    });
+    setStatus('Сохранено ✔');
+  } catch (e) {
+    console.error(e);
+    setStatus('Ошибка сохранения: ' + e.message, false);
+  }
+}
+
+els.saveService.addEventListener('click', (e) => {
+  e.preventDefault();
+  saveCurrentService();
+});
+
+els.serviceForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  saveCurrentService();
+});
+
+// загрузка картинок
+els.uploadBtn.addEventListener('click', async () => {
+  const file = els.uploadFile.files[0];
+  if (!file) {
+    setStatus('Выбери файл для загрузки', false);
+    return;
+  }
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    setStatus('Загружаю файл...');
+    const res = await api('/admin/upload', {
+      method: 'POST',
+      body: fd
+    });
+    els.uploadUrl.value = res.url;
+    setStatus('Файл загружен ✔');
+  } catch (e) {
+    console.error(e);
+    setStatus('Ошибка загрузки: ' + e.message, false);
+  }
+});
+</script>
+</body>
+</html>

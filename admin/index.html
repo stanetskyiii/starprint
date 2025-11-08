@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Админка STARPRINT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { overflow-y: scroll; }
+    .field-row { margin-bottom: 0.75rem; }
+    .field-label { 
+      font-size: 0.813rem; 
+      font-weight: 500; 
+      color: #374151; 
+      margin-bottom: 0.25rem; 
+      display: block;
+    }
+    .field-input { 
+      width: 100%; 
+      border: 1px solid #d1d5db; 
+      padding: 0.375rem 0.625rem; 
+      border-radius: 0.375rem; 
+      font-size: 0.813rem;
+    }
+    .field-input:focus { 
+      outline: none; 
+      border-color: #ef4444; 
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+    }
+    .section-header {
+      background: #f9fafb;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: #1f2937;
+    }
+    .section-header:hover { background: #f3f4f6; }
+    .section-arrow {
+      transition: transform 0.2s;
+      font-size: 0.75rem;
+    }
+    .section-header.collapsed .section-arrow { transform: rotate(-90deg); }
+    .section-content {
+      padding-left: 1rem;
+      border-left: 2px solid #e5e7eb;
+      margin-bottom: 0.75rem;
+      overflow: visible;
+    }
+    .section-content.collapsed { 
+      display: none;
+    }
+    .array-item {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.375rem;
+      padding: 0.625rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+    .array-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.375rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .btn-sm {
+      padding: 0.25rem 0.625rem;
+      font-size: 0.75rem;
+      border-radius: 0.25rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-delete { background: #ef4444; color: white; }
+    .btn-delete:hover { background: #dc2626; }
+    .btn-add { 
+      background: #10b981; 
+      color: white; 
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.813rem;
+    }
+    .btn-add:hover { background: #059669; }
+    .upload-box {
+      border: 1px dashed #d1d5db;
+      border-radius: 0.375rem;
+      padding: 0.75rem;
+      text-align: center;
+      background: #fafafa;
+      cursor: pointer;
+      margin-top: 0.375rem;
+    }
+    .upload-box:hover {
+      border-color: #8b5cf6;
+      background: #faf5ff;
+    }
+    .img-preview {
+      max-width: 150px;
+      max-height: 100px;
+      border-radius: 0.375rem;
+      margin-top: 0.375rem;
+      border: 1px solid #e5e7eb;
+    }
+    .service-item {
+      padding: 0.5rem 0.625rem;
+      font-size: 0.813rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 0.25rem;
+    }
+    .service-item:hover { background: #f3f4f6; }
+    .service-item.active { 
+      background: #fef2f2; 
+      color: #dc2626;
+      border-color: #fecaca;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-[1600px] mx-auto p-4">
+  
+  <!-- Шапка -->
+  <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-gray-900">
+          <span class="text-red-500">★</span> Админка STARPRINT
+        </h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <input 
+          id="adminKey" 
+          type="password" 
+          class="border px-3 py-1.5 rounded text-sm w-40" 
+          value="supersecret"
+          placeholder="Ключ"
+        >
+        <button 
+          id="loadServices" 
+          class="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded text-sm font-medium"
+        >
+          Загрузить услуги
+        </button>
+        <button 
+          id="saveBtn" 
+          class="bg-green-500 hover:bg-green-600 text-white px-6 py-1.5 rounded text-sm font-bold disabled:opacity-50"
+          disabled
+        >
+          💾 Сохранить
+        </button>
+      </div>
+    </div>
+    <div id="status" class="text-xs mt-2"></div>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="flex gap-4">
+    
+    <!-- Список услуг -->
+    <div class="w-64 flex-shrink-0">
+      <div class="bg-white rounded-lg shadow-sm p-3">
+        <div class="text-xs font-semibold text-gray-500 mb-2">УСЛУГИ</div>
+        <div id="serviceList" class="max-h-[calc(100vh-180px)] overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Редактор -->
+    <div class="flex-1">
+      <div class="bg-white rounded-lg shadow-sm p-4">
+        <div class="mb-4 pb-3 border-b">
+          <div class="text-xs text-gray-400">Редактируем:</div>
+          <div id="currentTitle" class="font-bold text-gray-900">Выберите услугу</div>
+          <div id="currentSlug" class="text-xs text-gray-500"></div>
+        </div>
+        
+        <div id="editorForm" style="max-height: calc(100vh - 240px); overflow-y: auto; padding-right: 1rem;">
+          <div class="text-center text-gray-400 py-12">
+            <div class="text-4xl mb-2">📝</div>
+            <p class="text-sm">Выберите услугу из списка</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const API_BASE = '';
+let currentSlug = null;
+let currentData = null;
+
+const els = {
+  adminKey: document.getElementById('adminKey'),
+  loadServices: document.getElementById('loadServices'),
+  status: document.getElementById('status'),
+  serviceList: document.getElementById('serviceList'),
+  currentTitle: document.getElementById('currentTitle'),
+  currentSlug: document.getElementById('currentSlug'),
+  saveBtn: document.getElementById('saveBtn'),
+  editorForm: document.getElementById('editorForm')
+};
+
+function setStatus(msg, isError = false) {
+  els.status.textContent = msg;
+  els.status.className = `text-xs mt-2 ${isError ? 'text-red-600' : 'text-green-600'}`;
+  if (!isError) setTimeout(() => els.status.textContent = '', 3000);
+}
+
+async function api(url, options = {}) {
+  const headers = {
+    'x-admin-key': els.adminKey.value,
+    ...(options.headers || {})
+  };
+  const res = await fetch(API_BASE + url, { ...options, headers });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function loadServices() {
+  try {
+    setStatus('Загружаю...');
+    const services = await api('/admin/services');
+    
+    els.serviceList.innerHTML = services.map(s => `
+      <div 
+        onclick="loadService('${s.slug}')" 
+        class="service-item ${currentSlug === s.slug ? 'active' : ''}"
+      >
+        ${s.title}
+      </div>
+    `).join('');
+    
+    setStatus(`✓ ${services.length} услуг`);
+  } catch (e) {
+    console.error(e);
+    setStatus('Ошибка: ' + e.message, true);
+  }
+}
+
+async function loadService(slug) {
+  try {
+    setStatus('Загружаю...');
+    currentSlug = slug;
+    currentData = await api(`/admin/services/${slug}`);
+    
+    els.currentTitle.textContent = currentData.meta?.title || currentData.sections?.hero?.title || slug;
+    els.currentSlug.textContent = `/${slug}`;
+    els.saveBtn.disabled = false;
+    
+    renderForm(currentData);
+    loadServices();
+    setStatus('✓ Загружено');
+  } catch (e) {
+    console.error(e);
+    setStatus('Ошибка: ' + e.message, true);
+  }
+}
+
+function renderForm(data) {
+  els.editorForm.innerHTML = '';
+  renderObject(data, els.editorForm, [], 0);
+  els.editorForm.scrollTop = 0;
+}
+
+function renderObject(obj, container, path, level) {
+  if (!obj || typeof obj !== 'object') return;
+  
+  for (const [key, value] of Object.entries(obj)) {
+    const currentPath = [...path, key];
+    const pathStr = currentPath.join('.');
+    
+    if (value === null || value === undefined) {
+      // Пропускаем null/undefined
+      continue;
+    }
+    
+    if (typeof value === 'object') {
+      // Секция с вложенными данными
+      const sectionDiv = document.createElement('div');
+      sectionDiv.className = 'field-row';
+      
+      const header = document.createElement('div');
+      header.className = 'section-header';
+      header.innerHTML = `
+        <span class="section-arrow">▼</span>
+        <span>${formatLabel(key)}</span>
+        <span class="text-xs text-gray-400 ml-auto">${Array.isArray(value) ? `[${value.length}]` : '{}'}</span>
+      `;
+      
+      const content = document.createElement('div');
+      content.className = 'section-content';
+      
+      header.onclick = () => {
+        header.classList.toggle('collapsed');
+        content.classList.toggle('collapsed');
+      };
+      
+      sectionDiv.appendChild(header);
+      sectionDiv.appendChild(content);
+      
+      if (Array.isArray(value)) {
+        renderArray(value, content, currentPath, level + 1);
+      } else {
+        renderObject(value, content, currentPath, level + 1);
+      }
+      
+      container.appendChild(sectionDiv);
+      
+    } else {
+      // Простое поле
+      const fieldDiv = document.createElement('div');
+      fieldDiv.className = 'field-row';
+      
+      const label = document.createElement('label');
+      label.className = 'field-label';
+      label.textContent = formatLabel(key);
+      fieldDiv.appendChild(label);
+      
+      const input = createInput(value, pathStr, key);
+      fieldDiv.appendChild(input);
+      
+      container.appendChild(fieldDiv);
+    }
+  }
+}
+
+function renderArray(arr, container, path, level) {
+  if (!Array.isArray(arr)) return;
+  
+  const itemsDiv = document.createElement('div');
+  itemsDiv.style.marginTop = '0.5rem';
+  
+  arr.forEach((item, index) => {
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'array-item';
+    
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'array-header';
+    headerDiv.innerHTML = `
+      <span class="text-xs font-medium text-gray-600">#${index + 1}</span>
+      <button class="btn-sm btn-delete" onclick="deleteArrayItem('${path.join('.')}', ${index})">Удалить</button>
+    `;
+    itemDiv.appendChild(headerDiv);
+    
+    if (typeof item === 'object' && item !== null) {
+      renderObject(item, itemDiv, [...path, index], level + 1);
+    } else {
+      const input = createInput(item, `${path.join('.')}.${index}`, `item_${index}`);
+      itemDiv.appendChild(input);
+    }
+    
+    itemsDiv.appendChild(itemDiv);
+  });
+  
+  container.appendChild(itemsDiv);
+  
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-sm btn-add';
+  addBtn.textContent = '+ Добавить элемент';
+  addBtn.onclick = () => addArrayItem(path.join('.'));
+  container.appendChild(addBtn);
+}
+
+function createInput(value, path, key) {
+  const wrapper = document.createElement('div');
+  const isImage = /image|logo|photo|picture|avatar|icon/i.test(key);
+  
+  if (isImage && typeof value === 'string') {
+    // Картинка
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = value || '';
+    input.className = 'field-input';
+    input.dataset.path = path;
+    input.placeholder = 'URL картинки';
+    wrapper.appendChild(input);
+    
+    const uploadBox = document.createElement('div');
+    uploadBox.className = 'upload-box';
+    uploadBox.innerHTML = '<div style="font-size:1.25rem">📷</div><div style="font-size:0.688rem;color:#6b7280">Загрузить</div>';
+    
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      try {
+        setStatus('Загружаю...');
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await api('/admin/upload', { method: 'POST', body: fd });
+        input.value = res.url;
+        if (preview) {
+          preview.src = res.url;
+          preview.style.display = 'block';
+        }
+        setStatus('✓ Загружено');
+      } catch (e) {
+        setStatus('Ошибка: ' + e.message, true);
+      }
+    };
+    
+    uploadBox.onclick = () => fileInput.click();
+    wrapper.appendChild(uploadBox);
+    wrapper.appendChild(fileInput);
+    
+    if (value) {
+      const preview = document.createElement('img');
+      preview.src = value;
+      preview.className = 'img-preview';
+      wrapper.appendChild(preview);
+      
+      input.oninput = () => {
+        if (input.value) {
+          preview.src = input.value;
+          preview.style.display = 'block';
+        } else {
+          preview.style.display = 'none';
+        }
+      };
+    }
+    
+  } else if (typeof value === 'string' && value.length > 100) {
+    // Длинный текст
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.className = 'field-input';
+    textarea.dataset.path = path;
+    textarea.rows = 3;
+    wrapper.appendChild(textarea);
+    
+  } else if (typeof value === 'boolean') {
+    // Чекбокс
+    const label = document.createElement('label');
+    label.style.display = 'flex';
+    label.style.alignItems = 'center';
+    label.style.gap = '0.5rem';
+    label.style.cursor = 'pointer';
+    
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = value;
+    checkbox.dataset.path = path;
+    checkbox.style.width = '1rem';
+    checkbox.style.height = '1rem';
+    
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode('Включено'));
+    wrapper.appendChild(label);
+    
+  } else if (typeof value === 'number') {
+    // Число
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.value = value;
+    input.step = 'any';
+    input.className = 'field-input';
+    input.dataset.path = path;
+    wrapper.appendChild(input);
+    
+  } else {
+    // Обычный текст
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = value === null || value === undefined ? '' : String(value);
+    input.className = 'field-input';
+    input.dataset.path = path;
+    wrapper.appendChild(input);
+  }
+  
+  return wrapper;
+}
+
+function formatLabel(key) {
+  return key
+    .replace(/_/g, ' ')
+    .replace(/([A-Z])/g, ' $1')
+    .trim()
+    .split(' ')
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function collectFormData() {
+  const result = JSON.parse(JSON.stringify(currentData));
+  const inputs = els.editorForm.querySelectorAll('[data-path]');
+  
+  inputs.forEach(input => {
+    const path = input.dataset.path.split('.');
+    let target = result;
+    
+    for (let i = 0; i < path.length - 1; i++) {
+      const key = path[i];
+      if (!(key in target)) target[key] = {};
+      target = target[key];
+    }
+    
+    const finalKey = path[path.length - 1];
+    
+    if (input.type === 'checkbox') {
+      target[finalKey] = input.checked;
+    } else if (input.type === 'number') {
+      target[finalKey] = parseFloat(input.value) || 0;
+    } else {
+      target[finalKey] = input.value;
+    }
+  });
+  
+  return result;
+}
+
+async function saveService() {
+  if (!currentSlug) return;
+  try {
+    setStatus('Сохраняю...');
+    const data = collectFormData();
+    await api(`/admin/services/${currentSlug}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    setStatus('✓ Сохранено');
+    currentData = data;
+  } catch (e) {
+    console.error(e);
+    setStatus('Ошибка: ' + e.message, true);
+  }
+}
+
+function deleteArrayItem(pathStr, index) {
+  if (!confirm('Удалить элемент?')) return;
+  const path = pathStr.split('.');
+  let target = currentData;
+  for (let i = 0; i < path.length; i++) {
+    target = target[path[i]];
+  }
+  if (Array.isArray(target)) {
+    target.splice(index, 1);
+    renderForm(currentData);
+    setStatus('Удалено');
+  }
+}
+
+function addArrayItem(pathStr) {
+  const path = pathStr.split('.');
+  let target = currentData;
+  for (let i = 0; i < path.length; i++) {
+    target = target[path[i]];
+  }
+  if (Array.isArray(target)) {
+    if (target.length > 0) {
+      const sample = target[0];
+      target.push(typeof sample === 'object' ? JSON.parse(JSON.stringify(sample)) : '');
+    } else {
+      target.push('');
+    }
+    renderForm(currentData);
+    setStatus('Добавлено');
+  }
+}
+
+els.loadServices.addEventListener('click', loadServices);
+els.saveBtn.addEventListener('click', saveService);
+window.addEventListener('DOMContentLoaded', loadServices);
+</script>
+
+</body>
+</html>
